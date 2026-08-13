@@ -1,452 +1,1811 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pembayaran Produk Lite | FILESENSI</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kelompok 3 · Kuis Matriks</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --primary: #0f172a;
-            --accent: #2563eb;
-            --success: #059669;
-            --warning: #d97706;
-            --warning-bg: #fef3c7;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --bg-body: #f1f5f9;
-            --bg-card: #ffffff;
-            --border: #e2e8f0;
-        }
-
-        * { 
-            box-sizing: border-box; 
-            -webkit-font-smoothing: antialiased;
+        /* ─── RESET TOTAL ─── */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
 
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-body);
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            background: linear-gradient(145deg, #f0f5fc 0%, #e4edf7 100%);
+            font-family: 'Inter', 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
             min-height: 100vh;
-            color: var(--text-main);
+            padding: 0;
+            margin: 0;
+            overflow-x: hidden;
         }
 
-        .container {
-            width: 100%;
-            max-width: 440px;
-            padding: 20px;
-        }
-
-        .card {
-            background: var(--bg-card);
-            border-radius: 28px;
-            padding: 32px;
-            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.04), 0 8px 10px -6px rgba(0,0,0,0.04);
-            border: 1px solid var(--border);
-            position: relative;
+        /* ─── ANIMATED BACKGROUND ─── */
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 0;
+            pointer-events: none;
             overflow: hidden;
         }
 
-        .step-wrapper {
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(26, 95, 176, 0.08);
+            animation: floatParticle 20s infinite ease-in-out;
+        }
+
+        .particle:nth-child(1) { width: 300px; height: 300px; top: -5%; left: -5%; animation-delay: 0s; }
+        .particle:nth-child(2) { width: 400px; height: 400px; bottom: -10%; right: -5%; animation-delay: -5s; }
+        .particle:nth-child(3) { width: 200px; height: 200px; top: 40%; left: 60%; animation-delay: -10s; }
+        .particle:nth-child(4) { width: 250px; height: 250px; top: 10%; right: 10%; animation-delay: -15s; }
+
+        @keyframes floatParticle {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -20px) scale(1.05); }
+            50% { transform: translate(-20px, 30px) scale(0.95); }
+            75% { transform: translate(15px, -10px) scale(1.02); }
+        }
+
+        /* ─── OVERLAY PEMBUKAAN ─── */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 38, 71, 0.92);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
             display: flex;
-            gap: 6px;
-            margin-bottom: 32px;
-        }
-
-        .step-dot {
-            height: 4px;
-            flex: 1;
-            background: var(--border);
-            border-radius: 10px;
-            transition: all 0.4s ease;
-        }
-
-        .step-dot.active {
-            background: var(--primary);
-        }
-
-        .header {
-            margin-bottom: 28px;
-        }
-
-        .merchant-tag {
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            color: var(--accent);
-            display: block;
-            margin-bottom: 8px;
-        }
-
-        .page-title {
-            font-size: 22px;
-            font-weight: 700;
-            margin: 0;
-            letter-spacing: -0.5px;
-        }
-
-        .info-list {
-            background: #f8fafc;
-            border-radius: 20px;
-            padding: 8px 20px;
-            margin-bottom: 24px;
-            border: 1px solid #f1f5f9;
-        }
-
-        .info-item {
-            display: flex;
-            justify-content: space-between;
+            justify-content: center;
             align-items: center;
-            padding: 14px 0;
-            border-bottom: 1px solid #edf2f7;
+            z-index: 1000;
+            padding: 1.5rem;
+            animation: overlayFadeIn 0.7s ease;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
         }
 
-        .info-item:last-child { border-bottom: none; }
-
-        .info-label {
-            font-size: 13px;
-            color: var(--text-muted);
-            font-weight: 500;
+        .overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
         }
 
-        .info-value {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-main);
+        @keyframes overlayFadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
         }
 
-        .status-warning {
-            background-color: var(--warning-bg);
-            padding: 4px 12px;
-            border-radius: 30px;
-            display: inline-block;
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--warning);
-        }
-
-        .price-box {
-            text-align: center;
-            padding: 24px;
-            margin-bottom: 24px;
-        }
-
-        .price-label {
-            font-size: 12px;
-            color: var(--text-muted);
-            font-weight: 600;
-            margin-bottom: 4px;
-            letter-spacing: 0.3px;
-        }
-
-        .price-value {
-            font-size: 34px;
-            font-weight: 800;
-            color: var(--primary);
-            letter-spacing: -1px;
-        }
-
-        .qris-container {
-            text-align: center;
-            padding: 24px 16px;
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 24px;
-            margin-bottom: 24px;
-            position: relative;
-        }
-
-        .qris-merchant-name {
-            font-size: 16px;
-            font-weight: 800;
-            color: var(--primary);
-            margin-bottom: 16px;
-            letter-spacing: 1px;
-            display: block;
-        }
-
-        .qris-image {
+        .overlay-card {
+            max-width: 580px;
             width: 100%;
-            max-width: 200px;
-            height: auto;
-            border-radius: 8px;
-            margin: 0 auto;
-        }
-
-        .instruction {
-            margin-top: 20px;
-            padding-top: 20px;
-            border-top: 1px solid var(--border);
+            background: linear-gradient(160deg, #ffffff 0%, #f8fbff 100%);
+            border-radius: 2.4rem;
+            padding: 3rem 3.2rem 2.8rem;
+            box-shadow: 
+                0 60px 120px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.1) inset;
             text-align: center;
+            position: relative;
+            animation: cardSlideUp 0.6s ease;
+            overflow: hidden;
         }
 
-        .instruction-text {
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--text-main);
-            line-height: 1.5;
-            letter-spacing: 0.2px;
-            max-width: 280px;
-            margin: 0 auto;
+        .overlay-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #1a5fb0, #5a9ae0, #8ab4f0, #5a9ae0, #1a5fb0);
+            background-size: 300% 100%;
+            animation: shimmer 4s ease-in-out infinite;
         }
 
-        .instruction-text .highlight {
-            font-weight: 600;
-            color: var(--primary);
+        .overlay-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(26, 95, 176, 0.03) 0%, transparent 70%);
+            pointer-events: none;
         }
 
-        .btn {
+        @keyframes shimmer {
+            0% { background-position: 0% 0%; }
+            50% { background-position: 100% 0%; }
+            100% { background-position: 0% 0%; }
+        }
+
+        @keyframes cardSlideUp {
+            from { opacity: 0; transform: translateY(40px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .overlay-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: linear-gradient(135deg, #e8f0fe, #dce8f8);
+            padding: 0.35rem 1.6rem 0.35rem 1.2rem;
+            border-radius: 60px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: #1a4a7a;
+            margin-bottom: 1.4rem;
+            border: 1px solid rgba(26, 95, 176, 0.12);
+            position: relative;
+            z-index: 1;
+        }
+
+        .overlay-badge .dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #1a5fb0;
+            border-radius: 50%;
+            animation: pulseDot 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.7); }
+        }
+
+        .overlay-title {
+            font-size: 2.4rem;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            color: #0a2647;
+            line-height: 1.15;
+            margin-bottom: 0.3rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .overlay-title .highlight {
+            background: linear-gradient(135deg, #1a5fb0, #3d7fc9, #5a9ae0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            background-size: 200% 200%;
+            animation: gradientShift 4s ease-in-out infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .overlay-title .sub-highlight {
+            font-size: 1.6rem;
+            display: block;
+            font-weight: 700;
+            color: #0a2647;
+            -webkit-text-fill-color: #0a2647;
+            margin-top: 0.1rem;
+        }
+
+        .overlay-sub {
+            font-size: 0.95rem;
+            color: #4a6a8a;
+            margin-bottom: 1.8rem;
+            padding-bottom: 1.4rem;
+            border-bottom: 2px solid #eef4fa;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
-            width: 100%;
-            padding: 16px;
-            border-radius: 16px;
-            font-size: 15px;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .overlay-sub .badge-soal {
+            background: linear-gradient(135deg, #f2f6fd, #e8f0fe);
+            padding: 0.2rem 1.2rem;
+            border-radius: 30px;
             font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
+            color: #1a4a7a;
+            font-size: 0.85rem;
+            border: 1px solid rgba(26, 95, 176, 0.08);
+        }
+
+        .overlay-members {
+            margin: 1.2rem 0 1.6rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .overlay-members-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #8aa3be;
+            margin-bottom: 0.8rem;
+        }
+
+        .overlay-members-grid {
+            display: flex;
+            justify-content: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .overlay-member {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #f7faff;
+            padding: 0.4rem 1rem 0.4rem 0.6rem;
+            border-radius: 50px;
+            border: 1px solid #eaf1fa;
+            font-weight: 500;
+            color: #0f2b44;
+            font-size: 0.85rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: default;
+        }
+
+        .overlay-member:hover {
+            background: #eef5fe;
+            border-color: #b6cbe5;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(26, 95, 176, 0.12);
+        }
+
+        .overlay-member .avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-weight: 800;
+            font-size: 0.65rem;
+            flex-shrink: 0;
+            transition: 0.3s;
+        }
+
+        .overlay-member:hover .avatar {
+            transform: scale(1.1) rotate(-5deg);
+        }
+
+        .overlay-member .avatar.dzaki { background: linear-gradient(135deg, #d4e2f5, #b8cfe5); color: #1a4a7a; }
+        .overlay-member .avatar.hafis { background: linear-gradient(135deg, #d4eaf5, #b8dce5); color: #1a4a7a; }
+        .overlay-member .avatar.hanung { background: linear-gradient(135deg, #d4f0f5, #b8e0e5); color: #1a4a7a; }
+        .overlay-member .avatar.javier { background: linear-gradient(135deg, #e8ddf5, #d8cce5); color: #1a4a7a; }
+
+        .overlay-motto {
+            background: linear-gradient(135deg, #f2f8ff, #eaf3fc);
+            border-radius: 1.2rem;
+            padding: 0.9rem 1.6rem;
+            margin: 1.4rem 0 1.8rem;
+            border-left: 4px solid #1a5fb0;
+            font-style: italic;
+            color: #1a4a78;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 2px 12px rgba(26, 95, 176, 0.06);
+        }
+
+        .overlay-motto::before {
+            content: '"';
+            font-size: 2rem;
+            font-weight: 900;
+            color: #1a5fb0;
+            opacity: 0.12;
+            position: absolute;
+            top: -0.2rem;
+            left: 0.8rem;
+            font-style: normal;
+        }
+
+        .overlay-motto p {
+            padding-left: 0.8rem;
+        }
+
+        .overlay-motto .author {
+            font-style: normal;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: #1a4a7a;
+            display: block;
+            margin-top: 0.2rem;
+        }
+
+        .overlay-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0.8rem 3.2rem;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1.05rem;
             border: none;
-        }
-
-        .btn-main {
-            background: var(--primary);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(135deg, #1a5fb0, #2b6fc9, #3d7fc9);
+            background-size: 200% 200%;
             color: white;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+            box-shadow: 0 6px 30px rgba(26, 95, 176, 0.4);
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
         }
 
-        .btn-main:hover {
-            background: #1e293b;
+        .overlay-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .overlay-btn:hover::before {
+            left: 100%;
+        }
+
+        .overlay-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(26, 95, 176, 0.5);
+            background-position: 100% 100%;
+        }
+
+        .overlay-btn:active {
+            transform: scale(0.96);
+        }
+
+        .overlay-footer {
+            margin-top: 1.4rem;
+            padding-top: 1.2rem;
+            border-top: 2px solid #eef4fa;
+            font-size: 0.75rem;
+            color: #8aa3be;
+            display: flex;
+            justify-content: center;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .overlay-footer .date {
+            font-weight: 500;
+            color: #4a6a8a;
+        }
+
+        /* ─── OVERLAY HASIL ─── */
+        .result-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 38, 71, 0.88);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 1.5rem;
+        }
+
+        .result-overlay.active {
+            display: flex;
+            animation: overlayFadeIn 0.5s ease;
+        }
+
+        .result-card {
+            max-width: 520px;
+            width: 100%;
+            background: linear-gradient(160deg, #ffffff 0%, #f8fbff 100%);
+            border-radius: 2.4rem;
+            padding: 3rem 3rem 2.5rem;
+            box-shadow: 0 60px 120px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            position: relative;
+            animation: cardSlideUp 0.6s ease;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #1a5fb0, #5a9ae0, #8ab4f0, #5a9ae0, #1a5fb0);
+            background-size: 300% 100%;
+            animation: shimmer 4s ease-in-out infinite;
+        }
+
+        .result-close {
+            position: absolute;
+            top: 0.8rem;
+            right: 1.2rem;
+            background: rgba(0,0,0,0.04);
+            border: none;
+            font-size: 1.6rem;
+            color: #8aa3be;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 0.2rem 0.6rem;
+            border-radius: 50%;
+            line-height: 1;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .result-close:hover {
+            color: #1a4a7a;
+            transform: rotate(90deg) scale(1.1);
+            background: #f0f5fc;
+        }
+
+        .result-icon {
+            font-size: 5rem;
+            margin-bottom: 0.6rem;
+            display: block;
+            animation: resultPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes resultPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.05) rotate(-3deg); }
+            75% { transform: scale(1.05) rotate(3deg); }
+        }
+
+        .result-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, #e8f0fe, #dce8f8);
+            padding: 0.25rem 1.2rem 0.25rem 1rem;
+            border-radius: 50px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            color: #1a4a7a;
+            margin-bottom: 0.6rem;
+            border: 1px solid rgba(26, 95, 176, 0.1);
+        }
+
+        .result-badge .dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            animation: pulseDot 2s ease-in-out infinite;
+        }
+
+        .result-badge .dot.green { background: #1e9b5e; }
+        .result-badge .dot.blue { background: #1a5fb0; }
+        .result-badge .dot.orange { background: #e8943a; }
+        .result-badge .dot.red { background: #d45a5a; }
+
+        .result-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #0a2647;
+            margin-bottom: 0.2rem;
+        }
+
+        .result-title .highlight {
+            background: linear-gradient(135deg, #1a5fb0, #3d7fc9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .result-subtitle {
+            font-size: 1rem;
+            color: #4a6a8a;
+            margin-bottom: 1rem;
+        }
+
+        .result-score {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.2rem;
+            margin: 1.2rem 0;
+            padding: 1.2rem 1.8rem;
+            background: linear-gradient(135deg, #f2f8ff, #eaf3fc);
+            border-radius: 1.4rem;
+            border: 1px solid rgba(26, 95, 176, 0.08);
+        }
+
+        .result-score .number {
+            font-size: 3.4rem;
+            font-weight: 900;
+            color: #1a5fb0;
+            line-height: 1;
+            letter-spacing: -0.02em;
+        }
+
+        .result-score .label {
+            font-size: 0.9rem;
+            color: #4a6a8a;
+            font-weight: 500;
+        }
+
+        .result-score .divider {
+            width: 2px;
+            height: 44px;
+            background: linear-gradient(to bottom, transparent, #dce8f5, transparent);
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.6rem;
+            margin: 1.2rem 0 1.6rem;
+        }
+
+        .result-stat {
+            background: #f7faff;
+            padding: 0.9rem 0.5rem;
+            border-radius: 1.2rem;
+            border: 1px solid #eaf1fa;
+            transition: 0.3s;
+        }
+
+        .result-stat:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+        }
+
+        .result-stat .stat-number {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #0a2647;
+            display: block;
+            line-height: 1.2;
+        }
+
+        .result-stat .stat-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #8aa3be;
+            font-weight: 600;
+        }
+
+        .result-stat .stat-number.correct { color: #1e9b5e; }
+        .result-stat .stat-number.wrong { color: #d45a5a; }
+        .result-stat .stat-number.empty { color: #8aa3be; }
+
+        .result-message {
+            padding: 0.9rem 1.4rem;
+            border-radius: 1.2rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            margin-bottom: 1.6rem;
+            line-height: 1.6;
+        }
+
+        .result-message.perfect {
+            background: linear-gradient(135deg, #e6f7ef, #d0f0e0);
+            color: #0a6b44;
+            border: 1px solid rgba(30, 155, 94, 0.15);
+        }
+
+        .result-message.good {
+            background: linear-gradient(135deg, #e6f0fa, #d4e4f5);
+            color: #1a4a7a;
+            border: 1px solid rgba(26, 95, 176, 0.1);
+        }
+
+        .result-message.average {
+            background: linear-gradient(135deg, #fcf3e6, #f8e8d4);
+            color: #8a6a1a;
+            border: 1px solid rgba(232, 148, 58, 0.12);
+        }
+
+        .result-message.bad {
+            background: linear-gradient(135deg, #fde6e6, #f8d4d4);
+            color: #8a1a1a;
+            border: 1px solid rgba(212, 90, 90, 0.12);
+        }
+
+        .result-message .emoji {
+            font-size: 1.2rem;
+            margin-right: 0.4rem;
+        }
+
+        .result-buttons {
+            display: flex;
+            gap: 0.8rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .result-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 2.2rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .result-btn-primary {
+            background: linear-gradient(135deg, #1a5fb0, #2b6fc9);
+            color: white;
+            box-shadow: 0 4px 20px rgba(26, 95, 176, 0.3);
+        }
+
+        .result-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(26, 95, 176, 0.45);
+        }
+
+        .result-btn-secondary {
+            background: #f0f5fc;
+            color: #1a4a7a;
+            border: 2px solid #dce8f5;
+        }
+
+        .result-btn-secondary:hover {
+            background: #e3edf9;
             transform: translateY(-2px);
         }
 
-        .btn-ghost {
-            background: transparent;
-            color: var(--text-muted);
-            margin-top: 12px;
+        .result-btn:active {
+            transform: scale(0.96);
         }
 
-        .btn-ghost:hover {
-            color: var(--text-main);
-            background: #f8fafc;
+        /* ─── PAGE WRAPPER ─── */
+        .page-wrapper {
+            max-width: 1000px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            position: relative;
+            z-index: 1;
         }
 
-        /* Halaman pertama disembunyikan total */
-        .step1-hidden {
-            display: none !important;
+        /* ─── CARD KUIS ─── */
+        .quiz-wrapper {
+            width: 100%;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 2.8rem;
+            box-shadow: 
+                0 30px 60px -12px rgba(10, 38, 71, 0.15),
+                0 0 0 1px rgba(255, 255, 255, 0.6) inset,
+                0 0 0 1px rgba(0, 0, 0, 0.04);
+            padding: 2.8rem 3.2rem 2.5rem;
+            transition: all 0.3s;
         }
 
-        .hidden { display: none; }
+        .quiz-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            border-bottom: 2px solid #e9f0f8;
+            padding-bottom: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
 
-        .spinner {
+        .quiz-title {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #0a2647;
+        }
+
+        .quiz-title span {
+            background: linear-gradient(135deg, #e3edf9, #d4e2f5);
+            padding: 0.1rem 1.2rem;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1a4a7a;
+            margin-left: 0.4rem;
+        }
+
+        .badge-live {
+            background: linear-gradient(135deg, #dce8f5, #c8d8ea);
+            padding: 0.25rem 1.4rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #1f4a78;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+
+        .subhead {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 0.6rem 0 1.8rem 0;
+            color: #3f5f7f;
+            font-size: 0.95rem;
+        }
+
+        .subhead strong {
+            color: #0a2647;
+        }
+
+        .subhead .hint {
+            background: linear-gradient(135deg, #f0f5fe, #e8f0fe);
+            padding: 0.2rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #1a4a7a;
+            border: 1px solid rgba(26, 95, 176, 0.06);
+        }
+
+        /* ─── QUESTION CARD ─── */
+        .question-card {
+            background: #ffffff;
+            border-radius: 1.6rem;
+            padding: 1.5rem 1.8rem 1.2rem;
+            margin-bottom: 1.6rem;
+            border: 1px solid #eaf1fa;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 8px rgba(0, 20, 40, 0.03);
+        }
+
+        .question-card:hover {
+            box-shadow: 0 4px 16px rgba(0, 20, 40, 0.06);
+        }
+
+        .question-card.correct {
+            border-left: 6px solid #1e9b5e;
+            background: linear-gradient(135deg, #f6fcf9, #edf8f2);
+        }
+
+        .question-card.wrong {
+            border-left: 6px solid #d45a5a;
+            background: linear-gradient(135deg, #fdf6f6, #f8ecec);
+        }
+
+        .q-number {
+            display: inline-block;
+            background: linear-gradient(135deg, #eaf1fa, #dce8f5);
+            color: #1a4a7a;
+            font-weight: 700;
+            font-size: 0.7rem;
+            letter-spacing: 0.4px;
+            padding: 0.1rem 1.2rem;
+            border-radius: 40px;
+            margin-bottom: 0.6rem;
+            text-transform: uppercase;
+        }
+
+        .question-text {
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: #0f2b44;
+            line-height: 1.7;
+            margin-bottom: 1.2rem;
+        }
+
+        .question-text .math-block {
+            display: block;
+            background: linear-gradient(135deg, #f2f6fd, #eaf3fc);
+            padding: 0.6rem 1rem;
+            border-radius: 0.8rem;
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #0b2b4a;
+            line-height: 1.8;
+            margin: 0.4rem 0 0.2rem;
+            border: 1px solid #e6edf6;
+        }
+
+        /* ─── OPTIONS ─── */
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.6rem;
+            margin: 0.8rem 0 0.4rem;
+        }
+
+        .options label {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.7rem 1.2rem;
+            border-radius: 1rem;
+            background: #f9fcff;
+            border: 2px solid #e2ebf5;
+            cursor: pointer;
+            font-size: 0.92rem;
+            color: #1f3b59;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 48px;
+        }
+
+        .options label:hover {
+            background: #eef5fe;
+            border-color: #b6cbe5;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 20, 40, 0.06);
+        }
+
+        .options label.selected {
+            background: linear-gradient(135deg, #dce8f8, #c8d8ea);
+            border-color: #1a5fb0;
+            box-shadow: 0 0 0 3px rgba(26, 95, 176, 0.12);
+        }
+
+        .options input[type="radio"] {
             width: 18px;
             height: 18px;
-            border: 2px solid rgba(255,255,255,0.3);
-            border-top-color: white;
+            accent-color: #1f6bc0;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .options .option-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1;
+        }
+
+        .options .option-label .letter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #eaf1fa, #dce8f5);
             border-radius: 50%;
-            animation: spin 0.8s linear infinite;
+            width: 30px;
+            height: 30px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            color: #1a4a7a;
+            flex-shrink: 0;
+            transition: 0.3s;
         }
 
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        .fade-in {
-            animation: fadeIn 0.4s ease-out forwards;
+        .options label.selected .option-label .letter {
+            background: linear-gradient(135deg, #1a5fb0, #2b6fc9);
+            color: white;
+            transform: scale(1.05);
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
+        .options .option-text {
+            word-break: break-word;
+            line-height: 1.4;
+        }
+
+        /* ─── FEEDBACK ─── */
+        .feedback {
+            margin-top: 0.8rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 0.8rem;
+            animation: feedbackSlide 0.3s ease;
+        }
+
+        @keyframes feedbackSlide {
+            from { opacity: 0; transform: translateY(-10px); }
             to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback .icon {
+            font-size: 1.2rem;
+        }
+
+        .feedback.correct-text {
+            color: #0f794b;
+            background: #edf8f2;
+        }
+
+        .feedback.wrong-text {
+            color: #bc3e3e;
+            background: #fdf0f0;
+        }
+
+        .feedback.neutral {
+            color: #6f8aa8;
+            font-weight: 400;
+            background: transparent;
+        }
+
+        /* ─── SCORE AREA ─── */
+        .score-area {
+            background: linear-gradient(135deg, #eaf2fa, #dce8f5);
+            border-radius: 4rem;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+            gap: 1rem;
+        }
+
+        .score-box {
+            display: flex;
+            align-items: baseline;
+            gap: 0.8rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #1a4a7a;
+        }
+
+        .score-number {
+            background: #0a2647;
+            color: white;
+            padding: 0.1rem 1.6rem;
+            border-radius: 60px;
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            line-height: 1.4;
+        }
+
+        .score-total {
+            font-weight: 400;
+            color: #2e5073;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            background: white;
+            border: none;
+            padding: 0.6rem 1.8rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #1e4a77;
+            border: 1px solid #b8cfe5;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #f3f8ff;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+
+        .btn-small-primary {
+            background: linear-gradient(135deg, #1a5fb0, #2b6fc9);
+            border: 1px solid #1a5fb0;
+            color: white;
+            box-shadow: 0 4px 16px rgba(26, 95, 176, 0.25);
+        }
+
+        .btn-small-primary:hover {
+            background: linear-gradient(135deg, #124a8a, #1a5fb0);
+            border-color: #124a8a;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(26, 95, 176, 0.35);
+        }
+
+        .btn-small:hover {
+            background: #e3edf9;
+            transform: translateY(-2px);
+        }
+
+        .btn-small:active {
+            transform: scale(0.96);
+        }
+
+        .btn-small-primary:active {
+            transform: scale(0.96);
+        }
+
+        .quiz-footer {
+            margin-top: 1.2rem;
+            text-align: center;
+            color: #6f8aa8;
+            font-size: 0.85rem;
+            border-top: 1px solid #e2ebf5;
+            padding-top: 1.2rem;
+        }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 768px) {
+            .overlay-card {
+                padding: 2.4rem 2rem 2rem;
+                border-radius: 2rem;
+                max-width: 95%;
+            }
+            .overlay-title {
+                font-size: 2rem;
+            }
+            .overlay-title .sub-highlight {
+                font-size: 1.4rem;
+            }
+            .result-card {
+                padding: 2.4rem 2rem 2rem;
+                max-width: 95%;
+            }
+            .result-stats {
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 0.5rem;
+            }
+            .result-score .number {
+                font-size: 2.8rem;
+            }
+            .quiz-wrapper {
+                padding: 2rem 1.8rem;
+                border-radius: 2rem;
+            }
+            .quiz-title {
+                font-size: 1.6rem;
+                flex-wrap: wrap;
+            }
+            .badge-live {
+                margin-top: 6px;
+            }
+            .options {
+                grid-template-columns: 1fr;
+            }
+            .score-area {
+                flex-direction: column;
+                align-items: stretch;
+                border-radius: 2rem;
+                padding: 1rem 1.5rem;
+            }
+            .action-buttons {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .overlay-card {
+                padding: 2rem 1.4rem 1.6rem;
+                border-radius: 1.6rem;
+                max-width: 100%;
+            }
+            .overlay-title {
+                font-size: 1.6rem;
+            }
+            .overlay-title .sub-highlight {
+                font-size: 1.2rem;
+            }
+            .overlay-members-grid {
+                gap: 0.4rem;
+            }
+            .overlay-member {
+                font-size: 0.75rem;
+                padding: 0.3rem 0.7rem 0.3rem 0.5rem;
+            }
+            .overlay-member .avatar {
+                width: 22px;
+                height: 22px;
+                font-size: 0.55rem;
+            }
+            .overlay-motto {
+                font-size: 0.8rem;
+                padding: 0.7rem 1.2rem;
+            }
+            .overlay-btn {
+                padding: 0.6rem 2rem;
+                font-size: 0.9rem;
+            }
+            .result-card {
+                padding: 2rem 1.4rem 1.6rem;
+                border-radius: 1.6rem;
+                max-width: 100%;
+            }
+            .result-icon {
+                font-size: 4rem;
+            }
+            .result-title {
+                font-size: 1.6rem;
+            }
+            .result-score .number {
+                font-size: 2.4rem;
+            }
+            .result-stats {
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 0.3rem;
+            }
+            .result-stat {
+                padding: 0.6rem 0.3rem;
+                border-radius: 1rem;
+            }
+            .result-stat .stat-number {
+                font-size: 1.3rem;
+            }
+            .result-stat .stat-label {
+                font-size: 0.55rem;
+            }
+            .result-message {
+                font-size: 0.85rem;
+                padding: 0.7rem 1rem;
+            }
+            .result-btn {
+                padding: 0.5rem 1.6rem;
+                font-size: 0.85rem;
+            }
+            .result-close {
+                width: 34px;
+                height: 34px;
+                font-size: 1.3rem;
+                top: 0.5rem;
+                right: 0.8rem;
+            }
+            .page-wrapper {
+                padding: 1rem 0.8rem;
+            }
+            .quiz-wrapper {
+                padding: 1.2rem 0.8rem;
+                border-radius: 1.6rem;
+            }
+            .quiz-title {
+                font-size: 1.2rem;
+            }
+            .quiz-title span {
+                font-size: 0.85rem;
+                padding: 0.1rem 0.8rem;
+            }
+            .badge-live {
+                font-size: 0.6rem;
+                padding: 0.2rem 0.8rem;
+            }
+            .subhead {
+                font-size: 0.8rem;
+                flex-direction: column;
+                gap: 0.3rem;
+                align-items: flex-start;
+            }
+            .question-card {
+                padding: 1rem 0.8rem;
+                border-radius: 1.2rem;
+            }
+            .question-text {
+                font-size: 0.9rem;
+            }
+            .options {
+                grid-template-columns: 1fr;
+                gap: 0.4rem;
+            }
+            .options label {
+                font-size: 0.82rem;
+                padding: 0.5rem 0.8rem;
+                gap: 0.6rem;
+                min-height: 40px;
+            }
+            .options input[type="radio"] {
+                width: 16px;
+                height: 16px;
+            }
+            .options .option-label .letter {
+                width: 24px;
+                height: 24px;
+                font-size: 0.6rem;
+            }
+            .feedback {
+                font-size: 0.82rem;
+                padding: 0.4rem 0.8rem;
+            }
+            .score-area {
+                flex-direction: column;
+                align-items: stretch;
+                border-radius: 1.6rem;
+                padding: 0.8rem 1rem;
+            }
+            .score-box {
+                font-size: 0.9rem;
+                justify-content: center;
+            }
+            .score-number {
+                font-size: 1.6rem;
+                padding: 0.1rem 1.2rem;
+            }
+            .action-buttons {
+                justify-content: center;
+            }
+            .btn-small {
+                padding: 0.4rem 1rem;
+                font-size: 0.75rem;
+            }
+            .quiz-footer {
+                font-size: 0.75rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .overlay-members-grid {
+                gap: 0.3rem;
+            }
+            .overlay-member {
+                font-size: 0.65rem;
+                padding: 0.2rem 0.5rem 0.2rem 0.3rem;
+            }
+            .overlay-member .avatar {
+                width: 18px;
+                height: 18px;
+                font-size: 0.45rem;
+            }
+            .result-stats {
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 0.2rem;
+            }
+            .result-stat {
+                padding: 0.4rem 0.2rem;
+            }
+            .result-stat .stat-number {
+                font-size: 1.1rem;
+            }
         }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <div class="card">
-        
-        <!-- STEP 1: Ringkasan Pesanan -->
-        <div id="step-1" class="fade-in">
-            <div class="step-wrapper">
-                <div class="step-dot active"></div>
-                <div class="step-dot"></div>
-            </div>
+<!-- ─── ANIMATED BACKGROUND ─── -->
+<div class="bg-particles">
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+</div>
 
-            <div class="header">
-                <span class="merchant-tag">FILESENSI OFFICIAL</span>
-                <h1 class="page-title">Ringkasan Pesanan</h1>
-            </div>
-
-            <div class="info-list">
-                <div class="info-item">
-                    <span class="info-label">Produk</span>
-                    <span class="info-value" id="product-name">FILESENSI LITE</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">ID Unik</span>
-                    <span class="info-value" id="order-id">Menciptakan...</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">Metode</span>
-                    <span class="info-value">QRIS</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">Status</span>
-                    <span class="info-value">
-                        <span class="status-warning">Menunggu</span>
-                    </span>
-                </div>
-            </div>
-
-            <div class="price-box">
-                <div class="price-label">Total Pembayaran</div>
-                <div class="price-value">IDR 19.900</div>
-            </div>
-
-            <button class="btn btn-main" onclick="goToStep(2)">
-                Lanjutkan ke Pembayaran
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-            </button>
-            <button class="btn btn-ghost" id="cancel-btn">Batalkan Transaksi</button>
+<!-- ============================================================ -->
+<!-- OVERLAY PEMBUKAAN -->
+<!-- ============================================================ -->
+<div class="overlay" id="overlayWelcome">
+    <div class="overlay-card">
+        <div class="overlay-badge">
+            <span class="dot"></span>
+            Kelompok 3
         </div>
 
-        <!-- STEP 2: Halaman QRIS -->
-        <div id="step-2" class="hidden fade-in">
-            <div class="step-wrapper">
-                <div class="step-dot active"></div>
-                <div class="step-dot active"></div>
-            </div>
+        <h1 class="overlay-title">
+            <span class="highlight">Matriks</span>
+            <span class="sub-highlight">Jenis-Jenis &amp; Konsep Dasar</span>
+        </h1>
 
-            <div class="header" style="text-align: center;">
-                <span class="merchant-tag">Pindai & Bayar</span>
-                <h1 class="page-title">QRIS Payment</h1>
-            </div>
+        <div class="overlay-sub">
+            <span>📐</span>
+            <span class="badge-soal">10 Soal Pilihan Ganda</span>
+            <span>•</span>
+            <span>Interaktif</span>
+        </div>
 
-            <div class="qris-container">
-                <span class="qris-merchant-name">RIRISTOREE</span>
-                <img src="https://cvqris-ariepulsa.my.id/assets/qrisapi/qris_5167160f1d53fea8eb68fd984a9598fa.png" class="qris-image" alt="QRIS Code">
-                
-                <div class="instruction">
-                    <div class="instruction-text">
-                        Silakan buka aplikasi <span class="highlight">e-wallet</span> Anda,<br>
-                        pilih menu <span class="highlight">'Bayar'</span>, kemudian lakukan<br>
-                        pemindaian QR Code untuk melanjutkan transaksi.
-                    </div>
+        <div class="overlay-members">
+            <div class="overlay-members-label">✦ Anggota Kelompok</div>
+            <div class="overlay-members-grid">
+                <div class="overlay-member">
+                    <span class="avatar dzaki">D</span>
+                    Dzaki
+                </div>
+                <div class="overlay-member">
+                    <span class="avatar hafis">H</span>
+                    Hafis
+                </div>
+                <div class="overlay-member">
+                    <span class="avatar hanung">H</span>
+                    Hanung
+                </div>
+                <div class="overlay-member">
+                    <span class="avatar javier">J</span>
+                    Javier
                 </div>
             </div>
-
-            <div class="price-box" style="padding-top: 0; margin-bottom: 16px;">
-                <div class="price-label">Total Tagihan</div>
-                <div class="price-value" style="font-size: 28px;">IDR 19.900</div>
-            </div>
-
-            <button class="btn btn-main" id="verify-btn" onclick="verifyPayment()">
-                Verifikasi Pembayaran
-            </button>
         </div>
-        
+
+        <div class="overlay-motto">
+            <p>
+                Memahami matriks bukan sekadar menghitung angka,<br />
+                tetapi membaca pola, simetri, dan struktur di balik setiap elemen.
+                <span class="author">— Kelompok 3 —</span>
+            </p>
+        </div>
+
+        <button class="overlay-btn" id="startQuizBtn">
+            🚀 Mulai Kuis
+        </button>
+
+        <div class="overlay-footer">
+            <span>© 2026 · Kelompok 3</span>
+            <span class="date">📅 11 Agustus 2026</span>
+        </div>
     </div>
 </div>
 
+<!-- ============================================================ -->
+<!-- OVERLAY HASIL JAWABAN -->
+<!-- ============================================================ -->
+<div class="result-overlay" id="resultOverlay">
+    <div class="result-card">
+        <button class="result-close" id="resultCloseBtn">✕</button>
+
+        <div class="result-icon" id="resultIcon">🏆</div>
+
+        <div class="result-badge" id="resultBadge">
+            <span class="dot green"></span>
+            Hasil Kuis
+        </div>
+
+        <h2 class="result-title" id="resultTitle">
+            <span class="highlight">Selamat!</span>
+        </h2>
+
+        <p class="result-subtitle" id="resultSubtitle">Anda telah menyelesaikan semua soal</p>
+
+        <div class="result-score">
+            <span class="number" id="resultScoreNumber">10</span>
+            <span class="label">dari 10</span>
+            <span class="divider"></span>
+            <span class="label" style="font-size:0.8rem; color:#8aa3be;">Nilai Akhir</span>
+        </div>
+
+        <div class="result-stats">
+            <div class="result-stat">
+                <span class="stat-number correct" id="resultCorrect">0</span>
+                <span class="stat-label">✅ Benar</span>
+            </div>
+            <div class="result-stat">
+                <span class="stat-number wrong" id="resultWrong">0</span>
+                <span class="stat-label">❌ Salah</span>
+            </div>
+            <div class="result-stat">
+                <span class="stat-number empty" id="resultEmpty">0</span>
+                <span class="stat-label">⬜ Kosong</span>
+            </div>
+        </div>
+
+        <div class="result-message" id="resultMessage">
+            <span class="emoji">🌟</span>
+            Kerja bagus! Pertahankan prestasimu!
+        </div>
+
+        <div class="result-buttons">
+            <button class="result-btn result-btn-secondary" id="resultReviewBtn">📖 Lihat Jawaban</button>
+            <button class="result-btn result-btn-primary" id="resultRetryBtn">🔄 Ulangi Kuis</button>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CARD KUIS -->
+<!-- ============================================================ -->
+<div class="page-wrapper">
+
+    <div class="quiz-wrapper" id="quiz-section">
+
+        <div class="quiz-header">
+            <div class="quiz-title">
+                📐 10 Soal Pilihan Ganda
+                <span>Matriks</span>
+            </div>
+            <div class="badge-live">✦ jenis-jenis matriks</div>
+        </div>
+
+        <div class="subhead">
+            <span><strong>Pilih jawaban</strong> · setiap soal langsung mendapat umpan balik</span>
+            <span class="hint">✔️ nilai muncul setelah diperiksa</span>
+        </div>
+
+        <div id="questionsContainer"></div>
+
+        <div class="score-area">
+            <div class="score-box">
+                <span>📊 Nilai Akhir</span>
+                <span class="score-number" id="scoreDisplay">0</span>
+                <span class="score-total">/ 10</span>
+            </div>
+            <div class="action-buttons">
+                <button class="btn-small" id="resetBtn">↺ Ulangi</button>
+                <button class="btn-small btn-small-primary" id="checkAllBtn">✅ Periksa Semua</button>
+                <button class="btn-small" id="showResultBtn" style="background:linear-gradient(135deg,#1a5fb0,#2b6fc9); color:white; border-color:#1a5fb0; box-shadow:0 4px 16px rgba(26,95,176,0.25);">🏆 Lihat Hasil</button>
+            </div>
+        </div>
+
+        <div class="quiz-footer">
+            ⚡ pilih opsi · klik "Periksa Semua" untuk melihat hasil akhir
+        </div>
+
+    </div>
+
+</div>
+
 <script>
-    // Variabel global untuk menyimpan ID Unik dan Nama Produk
-    let uniqueID = "";
-    let productName = "";
+    (function() {
+        // ===== DATA SOAL (10 soal) =====
+        const questions = [
+            {
+                text: 'Diberikan matriks <span class="math-block">⎛ 0  0  0 ⎞<br>⎜ 0  0  0 ⎟<br>⎝ 0  0  0 ⎠</span> Matriks di atas disebut matriks …',
+                options: ['Matriks Baris', 'Matriks Kolom', 'Matriks Nol', 'Matriks Identitas', 'Matriks Diagonal'],
+                correct: 2
+            },
+            {
+                text: 'Diberikan matriks <span class="math-block">⎛ 7   0   0 ⎞<br>⎜ 0  –2   0 ⎟<br>⎝ 0   0   4 ⎠</span> Matriks di atas adalah contoh dari …',
+                options: ['Matriks Segitiga Bawah', 'Matriks Diagonal', 'Matriks Skalar', 'Matriks Identitas', 'Matriks Simetris'],
+                correct: 1
+            },
+            {
+                text: 'Matriks identitas berordo <strong>2 × 2</strong> yang benar adalah …',
+                options: [
+                    '⎛ 1  0 ⎞<br>⎝ 0  1 ⎠',
+                    '⎛ 0  1 ⎞<br>⎝ 1  0 ⎠',
+                    '⎛ 1  1 ⎞<br>⎝ 1  1 ⎠',
+                    '⎛ 0  0 ⎞<br>⎝ 0  0 ⎠',
+                    '⎛ 1  0 ⎞<br>⎝ 0  0 ⎠'
+                ],
+                correct: 0
+            },
+            {
+                text: 'Matriks berikut yang merupakan <strong>matriks skalar</strong> adalah …',
+                options: [
+                    '⎛ 5  0  0 ⎞<br>⎜ 0  5  0 ⎟<br>⎝ 0  0  5 ⎠',
+                    '⎛ 5  0  0 ⎞<br>⎜ 0  3  0 ⎟<br>⎝ 0  0  7 ⎠',
+                    '⎛ 1  0  0 ⎞<br>⎜ 0  1  0 ⎟<br>⎝ 0  0  1 ⎠',
+                    '⎛ 2  1  0 ⎞<br>⎜ 1  2  0 ⎟<br>⎝ 0  0  2 ⎠',
+                    '⎛ 5  0  0 ⎞<br>⎜ 0  0  0 ⎟<br>⎝ 0  0  5 ⎠'
+                ],
+                correct: 0
+            },
+            {
+                text: 'Matriks yang termasuk <strong>matriks baris</strong> adalah …',
+                options: [
+                    '⎛ 3  6  9 ⎞<br>⎝ 2  4  6 ⎠',
+                    '⎛ 3 ⎞<br>⎜ 6 ⎟<br>⎝ 9 ⎠',
+                    '⎛ 3  6  9 ⎞',
+                    '⎛ 3  6 ⎞<br>⎜ 9  2 ⎟<br>⎝ 4  8 ⎠',
+                    '⎛ 3  6 ⎞<br>⎝ 4  8 ⎠'
+                ],
+                correct: 2
+            },
+            {
+                text: 'Matriks di bawah ini yang merupakan <strong>matriks simetris</strong> adalah …',
+                options: [
+                    '⎛ 2  5  8 ⎞<br>⎜ 5  3  6 ⎟<br>⎝ 8  6  4 ⎠',
+                    '⎛ 2  5  8 ⎞<br>⎜ 1  3  6 ⎟<br>⎝ 4  7  9 ⎠',
+                    '⎛ 2  1  4 ⎞<br>⎜ 5  3  7 ⎟<br>⎝ 8  6  9 ⎠',
+                    '⎛ 2  0  0 ⎞<br>⎜ 5  3  0 ⎟<br>⎝ 8  6  4 ⎠',
+                    '⎛ 2  5  8 ⎞<br>⎜ 0  3  6 ⎟<br>⎝ 0  0  4 ⎠'
+                ],
+                correct: 0
+            },
+            {
+                text: 'Matriks kolom dengan 3 elemen yang benar adalah …',
+                options: [
+                    '⎛ 4  7  2 ⎞',
+                    '⎛ 4 ⎞<br>⎜ 7 ⎟<br>⎝ 2 ⎠',
+                    '⎛ 4  7 ⎞<br>⎝ 2  9 ⎠',
+                    '⎛ 4  7  2 ⎞<br>⎝ 9  3  1 ⎠',
+                    '⎛ 4  7 ⎞<br>⎜ 2  9 ⎟<br>⎝ 5  6 ⎠'
+                ],
+                correct: 1
+            },
+            {
+                text: 'Perhatikan matriks <span class="math-block">⎛ 3   5  –1 ⎞<br>⎜ 0   2   4 ⎟<br>⎝ 0   0   6 ⎠</span> Matriks di atas disebut matriks …',
+                options: ['Segitiga Bawah', 'Segitiga Atas', 'Diagonal', 'Simetris', 'Skalar'],
+                correct: 1
+            },
+            {
+                text: 'Yang dimaksud dengan <strong>matriks persegi</strong> adalah matriks yang …',
+                options: [
+                    'Semua elemennya bernilai nol',
+                    'Memiliki jumlah baris sama dengan jumlah kolom',
+                    'Semua elemen diagonal utamanya bernilai 1',
+                    'Elemen di atas diagonal utama semuanya nol',
+                    'Elemen di bawah diagonal utama semuanya nol'
+                ],
+                correct: 1
+            },
+            {
+                text: 'Diketahui matriks <span class="math-block">⎛ 1  4  7 ⎞<br>⎝ 2  5  8 ⎠</span> Transpose dari matriks D (D<sup>T</sup>) adalah …',
+                options: [
+                    '⎛ 1  2 ⎞<br>⎜ 4  5 ⎟<br>⎝ 7  8 ⎠',
+                    '⎛ 1  4  7 ⎞<br>⎝ 2  5  8 ⎠',
+                    '⎛ 2  5  8 ⎞<br>⎝ 1  4  7 ⎠',
+                    '⎛ 1  4 ⎞<br>⎜ 7  2 ⎟<br>⎝ 5  8 ⎠',
+                    '⎛ 7  4  1 ⎞<br>⎝ 8  5  2 ⎠'
+                ],
+                correct: 0
+            }
+        ];
 
-    // Generate Random ID Unik dengan prefix "FS"
-    function generateUniqueID() {
-        const prefix = "FS";
-        const num = Math.floor(100000 + Math.random() * 900000);
-        return `${prefix}-${num}`;
-    }
+        // ===== STATE =====
+        const totalSoal = questions.length;
+        let answers = new Array(totalSoal).fill(null);
+        let feedbackStatus = new Array(totalSoal).fill(null);
+        let isChecked = false;
 
-    // Ambil nama produk dari DOM
-    function getProductName() {
-        return document.getElementById('product-name').innerText;
-    }
+        const container = document.getElementById('questionsContainer');
+        const scoreDisplay = document.getElementById('scoreDisplay');
 
-    // Set ID Unik saat halaman pertama kali dimuat
-    function initializeTransaction() {
-        uniqueID = generateUniqueID();
-        productName = getProductName();
-        document.getElementById('order-id').innerText = uniqueID;
-    }
+        // ===== OVERLAY PEMBUKAAN =====
+        const overlay = document.getElementById('overlayWelcome');
+        const startBtn = document.getElementById('startQuizBtn');
 
-    // Panggil inisialisasi
-    initializeTransaction();
-
-    // Navigation logic
-    function goToStep(step) {
-        const s1 = document.getElementById('step-1');
-        const s2 = document.getElementById('step-2');
-        
-        if(step === 2) {
-            s1.classList.add('hidden');
-            s2.classList.remove('hidden');
-        } else {
-            s2.classList.add('hidden');
-            s1.classList.remove('hidden');
-        }
-    }
-
-    // Fungsi untuk menutup total halaman pertama (Ringkasan Pesanan)
-    function closeStep1() {
-        const step1 = document.getElementById('step-1');
-        step1.classList.add('step1-hidden');
-    }
-
-    // Payment Verification Logic dengan WhatsApp redirect + pesan otomatis
-    // Setelah alert ditutup, halaman pertama akan hilang total
-    function verifyPayment() {
-        const btn = document.getElementById('verify-btn');
-        const originalContent = btn.innerHTML;
-        
-        btn.innerHTML = '<div class="spinner"></div> Menghubungkan...';
-        btn.style.opacity = "0.8";
-        btn.style.pointerEvents = "none";
-
-        setTimeout(() => {
-            // Ambil data terbaru dari DOM untuk memastikan ID unik yang ditampilkan di ringkasan tetap konsisten
-            const currentUniqueID = document.getElementById('order-id').innerText;
-            const currentProduct = document.getElementById('product-name').innerText;
-            
-            // Buat pesan WhatsApp dengan ID Unik yang sama persis dengan yang terlihat di halaman
-            const message = `Halo Admin, Saya sedang melakukan verifikasi untuk transaksi. 
-ID unik : ${currentUniqueID}
-Produk : ${currentProduct}`;
-            
-            // Encode pesan untuk URL
-            const encodedMessage = encodeURIComponent(message);
-            const whatsappURL = `https://wa.me/6283184036396?text=${encodedMessage}`;
-            
-            // Tampilkan alert
-            alert("Pastikan Anda telah melakukan transfer ke merchant RIRISTOREE melalui aplikasi pembayaran Anda untuk melakukan verifikasi.");
-            
-            // SETELAH ALERT DITUTUP, HILANGKAN TOTAL HALAMAN PERTAMA
-            closeStep1();
-            
-            // Arahkan ke WhatsApp dengan pesan otomatis
-            window.location.href = whatsappURL;
-            
-            // Reset button
-            btn.innerHTML = originalContent;
-            btn.style.opacity = "1";
-            btn.style.pointerEvents = "auto";
-        }, 2500);
-    }
-
-    // Event handler untuk tombol batalkan transaksi -> arahkan ke https://filesensi.vercel.app/
-    const cancelButton = document.getElementById('cancel-btn');
-    if (cancelButton) {
-        cancelButton.addEventListener('click', function(e) {
-            window.location.href = 'https://filesensi.vercel.app/';
+        startBtn.addEventListener('click', function() {
+            overlay.classList.add('hidden');
+            setTimeout(function() {
+                const quizSection = document.getElementById('quiz-section');
+                if (quizSection) {
+                    quizSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 400);
         });
-    }
+
+        // ===== OVERLAY HASIL =====
+        const resultOverlay = document.getElementById('resultOverlay');
+        const resultCloseBtn = document.getElementById('resultCloseBtn');
+        const resultReviewBtn = document.getElementById('resultReviewBtn');
+        const resultRetryBtn = document.getElementById('resultRetryBtn');
+        const showResultBtn = document.getElementById('showResultBtn');
+
+        function showResult() {
+            // Hitung statistik
+            let correct = 0, wrong = 0, empty = 0;
+            for (let i = 0; i < totalSoal; i++) {
+                if (feedbackStatus[i] === 'correct') correct++;
+                else if (feedbackStatus[i] === 'wrong') wrong++;
+                else empty++;
+            }
+
+            // Update elemen
+            document.getElementById('resultCorrect').textContent = correct;
+            document.getElementById('resultWrong').textContent = wrong;
+            document.getElementById('resultEmpty').textContent = empty;
+            document.getElementById('resultScoreNumber').textContent = correct;
+
+            // Update icon, title, message berdasarkan nilai
+            const icon = document.getElementById('resultIcon');
+            const title = document.getElementById('resultTitle');
+            const subtitle = document.getElementById('resultSubtitle');
+            const message = document.getElementById('resultMessage');
+            const badge = document.getElementById('resultBadge');
+            const dot = badge.querySelector('.dot');
+
+            if (correct === totalSoal) {
+                icon.textContent = '🌟';
+                title.innerHTML = '<span class="highlight">Sempurna!</span>';
+                subtitle.textContent = 'Anda menjawab semua soal dengan benar!';
+                message.className = 'result-message perfect';
+                message.innerHTML = '<span class="emoji">🏆</span> Luar biasa! Anda benar-benar menguasai materi matriks!';
+                dot.className = 'dot green';
+                badge.innerHTML = '<span class="dot green"></span> Sempurna! ⭐';
+            } else if (correct >= 8) {
+                icon.textContent = '🎉';
+                title.innerHTML = '<span class="highlight">Bagus Sekali!</span>';
+                subtitle.textContent = 'Anda hampir sempurna!';
+                message.className = 'result-message good';
+                message.innerHTML = '<span class="emoji">💪</span> Kerja bagus! Tingkatkan lagi untuk hasil sempurna!';
+                dot.className = 'dot blue';
+                badge.innerHTML = '<span class="dot blue"></span> Sangat Baik';
+            } else if (correct >= 6) {
+                icon.textContent = '😊';
+                title.innerHTML = '<span class="highlight">Cukup Baik</span>';
+                subtitle.textContent = 'Anda memahami sebagian besar materi';
+                message.className = 'result-message average';
+                message.innerHTML = '<span class="emoji">📚</span> Cukup baik! Pelajari kembali materi yang masih kurang dipahami.';
+                dot.className = 'dot orange';
+                badge.innerHTML = '<span class="dot orange"></span> Cukup';
+            } else {
+                icon.textContent = '📖';
+                title.innerHTML = '<span class="highlight">Perlu Belajar Lagi</span>';
+                subtitle.textContent = 'Jangan menyerah! Terus belajar';
+                message.className = 'result-message bad';
+                message.innerHTML = '<span class="emoji">💡</span> Jangan berkecil hati! Pelajari ulang materi matriks dan coba lagi.';
+                dot.className = 'dot red';
+                badge.innerHTML = '<span class="dot red"></span> Perlu Belajar';
+            }
+
+            resultOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideResult() {
+            resultOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Event listeners untuk result overlay
+        resultCloseBtn.addEventListener('click', hideResult);
+        resultOverlay.addEventListener('click', function(e) {
+            if (e.target === this) hideResult();
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') hideResult();
+        });
+
+        // Show result via tombol
+        showResultBtn.addEventListener('click', function() {
+            if (!isChecked) {
+                checkAll();
+            }
+            showResult();
+        });
+
+        // Review button - scroll ke soal
+        resultReviewBtn.addEventListener('click', function() {
+            hideResult();
+            setTimeout(() => {
+                const container = document.getElementById('questionsContainer');
+                if (container) {
+                    container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 400);
+        });
+
+        // Retry button
+        resultRetryBtn.addEventListener('click', function() {
+            hideResult();
+            setTimeout(() => {
+                resetQuiz();
+            }, 300);
+        });
+
+        // ===== RENDER =====
+        function renderQuestions() {
+            let html = '';
+            for (let i = 0; i < totalSoal; i++) {
+                const q = questions[i];
+                const selected = answers[i];
+                const status = feedbackStatus[i];
+
+                let cardClass = 'question-card';
+                if (status === 'correct') cardClass += ' correct';
+                else if (status === 'wrong') cardClass += ' wrong';
+
+                html += `<div class="${cardClass}">`;
+                html += `<div class="q-number">Soal ${i+1}</div>`;
+                html += `<div class="question-text">${q.text}</div>`;
+                html += `<div class="options">`;
+
+                for (let optIdx = 0; optIdx < q.options.length; optIdx++) {
+                    const optText = q.options[optIdx];
+                    const checked = (selected === optIdx) ? 'checked' : '';
+                    const labelClass = (selected === optIdx) ? 'selected' : '';
+                    const letter = String.fromCharCode(65 + optIdx);
+                    
+                    html += `
+                        <label class="${labelClass}">
+                            <input type="radio" name="q${i}" value="${optIdx}" ${checked} data-q="${i}" data-opt="${optIdx}">
+                            <span class="option-label">
+                                <span class="letter">${letter}</span>
+                                <span class="option-text">${optText}</span>
+                            </span>
+                        </label>
+                    `;
+                }
+
+                html += `</div>`;
+
+                if (status === 'correct') {
+                    html += `<div class="feedback correct-text"><span class="icon">✅</span> Jawaban benar</div>`;
+                } else if (status === 'wrong') {
+                    const benar = String.fromCharCode(65 + q.correct);
+                    html += `<div class="feedback wrong-text"><span class="icon">❌</span> Jawaban salah · Kunci: <strong>${benar}</strong></div>`;
+                } else {
+                    html += `<div class="feedback neutral"><span class="icon">○</span> Pilih salah satu opsi</div>`;
+                }
+
+                html += `</div>`;
+            }
+            container.innerHTML = html;
+            attachRadioEvents();
+            updateScore();
+        }
+
+        // ===== EVENT RADIO =====
+        function attachRadioEvents() {
+            document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const qIdx = parseInt(this.dataset.q);
+                    const optVal = parseInt(this.dataset.opt);
+                    if (answers[qIdx] === optVal) return;
+                    answers[qIdx] = optVal;
+                    feedbackStatus[qIdx] = null;
+                    isChecked = false;
+                    renderQuestions();
+                });
+            });
+        }
+
+        // ===== SKOR =====
+        function computeScore() {
+            let benar = 0;
+            for (let i = 0; i < totalSoal; i++) {
+                if (feedbackStatus[i] === 'correct') benar++;
+            }
+            return benar;
+        }
+
+        function updateScore() {
+            scoreDisplay.textContent = computeScore();
+        }
+
+        // ===== PERIKSA SEMUA =====
+        function checkAll() {
+            let semuaTerjawab = true;
+            for (let i = 0; i < totalSoal; i++) {
+                if (answers[i] === null) {
+                    feedbackStatus[i] = null;
+                    semuaTerjawab = false;
+                } else {
+                    feedbackStatus[i] = (answers[i] === questions[i].correct) ? 'correct' : 'wrong';
+                }
+            }
+            isChecked = true;
+            renderQuestions();
+            const footer = document.querySelector('.quiz-footer');
+            if (!semuaTerjawab) {
+                footer.innerHTML = '⚠️ Ada soal yang belum dijawab · soal kosong tidak dihitung';
+                setTimeout(() => {
+                    footer.innerHTML = '⚡ pilih opsi · klik "Periksa Semua" untuk melihat hasil akhir';
+                }, 3500);
+            } else {
+                footer.innerHTML = '✅ Semua soal terjawab! Klik "Lihat Hasil" untuk ringkasan.';
+            }
+            updateScore();
+            return semuaTerjawab;
+        }
+
+        // ===== RESET =====
+        function resetQuiz() {
+            answers = new Array(totalSoal).fill(null);
+            feedbackStatus = new Array(totalSoal).fill(null);
+            isChecked = false;
+            renderQuestions();
+            const footer = document.querySelector('.quiz-footer');
+            footer.innerHTML = '⚡ pilih opsi · klik "Periksa Semua" untuk melihat hasil akhir';
+            updateScore();
+        }
+
+        // ===== TOMBOL =====
+        document.getElementById('checkAllBtn').addEventListener('click', function() {
+            checkAll();
+        });
+        document.getElementById('resetBtn').addEventListener('click', resetQuiz);
+
+        // ===== MULAI =====
+        renderQuestions();
+    })();
 </script>
 
 </body>
